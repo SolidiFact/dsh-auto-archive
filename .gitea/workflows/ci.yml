@@ -1,0 +1,24 @@
+# Org gate workflow (same shape as 3twenty6/lab-status). Host runner. Project suite lives in scripts/check.sh.
+name: gate
+on:
+  pull_request:
+  push:
+jobs:
+  gate:
+    runs-on: self-hosted
+    steps:
+      - name: fetch this commit
+        run: |
+          set -euo pipefail
+          git init
+          git remote add origin "https://git.3twenty6.net/${{ github.repository }}.git"
+          git -c http.extraHeader="AUTHORIZATION: token ${{ github.token }}" fetch --depth 1 origin "${{ github.sha }}"
+          git checkout --force FETCH_HEAD
+      - name: check
+        run: |
+          set -euo pipefail
+          if [ -f scripts/check.sh ]; then
+            bash scripts/check.sh
+          else
+            echo WATCH_OK
+          fi
